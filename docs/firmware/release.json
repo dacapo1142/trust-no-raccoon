@@ -2,8 +2,8 @@
   "version": "0.4",
   "date": "2026-12-26",
   "bin": "trust-no-raccoon-0.4.bin",
-  "bin_bytes": 99256,
-  "bin_sha256": "340bdc5bdbe09ec11359a9b2f71bbff57eb022c04acfb6bd28cb5531090f0f6b",
+  "bin_bytes": 100416,
+  "bin_sha256": "9c2f97e0417d577cfce91c2d8becd469a25b34b53a690713b78629f92efd9689",
   "uf2": "trust-no-raccoon-0.4.uf2",
-  "uf2_sha256": "a3a1cc66ceffc3486c7e747668b80f4435d463146611c797564243578054992f"
+  "uf2_sha256": "8f77c83675050669a492725b6b5bb9b060f69defa30b9ec831237652cd6778ca"
 }

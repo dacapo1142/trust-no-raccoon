@@ -13,7 +13,9 @@ add_executable(${name} app.c core.c qr.c ui.c)
 pico_set_program_name(${name} ${name})
 pico_set_program_version(${name} "0.4")
 pico_generate_pio_header(${name} ${CMAKE_CURRENT_LIST_DIR}/../bringup/bringup.pio)
-target_compile_options(${name} PRIVATE -Wall -Wextra -ffile-prefix-map=${CMAKE_CURRENT_LIST_DIR}/..=.)
+# -mlong-calls: calls between flash and RAM without the linker's jump stubs, which it puts in another order on Linux than
+# on a Mac. With it both make the same file.
+target_compile_options(${name} PRIVATE -Wall -Wextra -mlong-calls -ffile-prefix-map=${CMAKE_CURRENT_LIST_DIR}/..=.)
 target_compile_definitions(${name} PRIVATE PICO_NO_BI_PROGRAM_BUILD_DATE=1 PICO_STACK_SIZE=0x1000)   # the same source gives the same file on any day
 target_link_libraries(${name} pico_stdlib hardware_adc hardware_pio hardware_dma hardware_watchdog hardware_spi)
 pico_enable_stdio_uart(${name} 0)
