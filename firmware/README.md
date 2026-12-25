@@ -15,7 +15,7 @@
 git clone --branch 2.3.1 --depth 1 https://github.com/raspberrypi/pico-sdk firmware/third_party/pico-sdk-2.3.1 && git -C firmware/third_party/pico-sdk-2.3.1 submodule update --init --depth 1 lib/tinyusb
 ```
 
-FW 孔接電腦，編譯、寫入並比對。不想裝工具的話，用[網頁燒錄](https://dacapo1142.github.io/entropanda/)：
+FW 孔接電腦，編譯、寫入並比對。只想試用釋出的檔案，可以用[網頁燒錄](https://dacapo1142.github.io/trust-no-raccoon/)：
 
 ```bash
 cd firmware/app && cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target seed_trng

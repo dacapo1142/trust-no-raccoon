@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>entropanda</title>
-<meta name="description" content="Flash and verify the firmware of entropanda, an offline BIP39 seed generator with three hardware noise sources.">
+<title>trust-no-raccoon</title>
+<meta name="description" content="Flash and verify the firmware of trust-no-raccoon, an offline BIP39 seed generator with three hardware noise sources.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <img src="logo.svg" alt="" width="72" height="72">
-  <div><h1>entropanda</h1><p data-t="tagline"></p></div>
+  <div><h1>trust-no-raccoon</h1><p data-t="tagline"></p></div>
   <button id="language" type="button" class="quiet"></button>
 </header>
 <main>
-  <p class="notice" data-t="warning"></p>
+  <div class="notice"><p><strong data-t="raccoon"></strong> <span data-t="raccoon_text"></span> <a id="readme" href="https://github.com/dacapo1142/trust-no-raccoon#readme" data-t="readme"></a></p><p data-t="warning"></p></div>
 
   <section>
     <h2 data-t="s1"></h2>
@@ -48,13 +48,13 @@
     <p class="hash"><a id="bin" download></a><code id="bin_hash"></code></p>
     <p class="hash"><a id="uf2" download></a><code id="uf2_hash"></code></p>
     <p data-t="uf2_text"></p>
-    <details>
+    <details open>
       <summary data-t="own"></summary>
       <p data-t="own_text"></p>
       <input id="file" type="file" accept=".uf2,.bin">
       <p id="chosen" class="state" role="status"></p>
     </details>
-    <details>
+    <details open>
       <summary data-t="trust"></summary>
       <p data-t="trust_text"></p>
       <pre>picotool save -r 0x10000000 0x10200000 flash.bin
@@ -62,7 +62,7 @@ head -c <span id="size"></span> flash.bin | shasum -a 256</pre>
     </details>
   </section>
 </main>
-<footer><a href="https://github.com/dacapo1142/entropanda" data-t="source"></a></footer>
+<footer><a href="https://github.com/dacapo1142/trust-no-raccoon" data-t="source"></a></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

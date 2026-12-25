@@ -4,6 +4,7 @@ const FLASH_SIZE = 2 * 1024 * 1024;                       // the RP2354A's own f
 const TEXT = {
   "zh-Hant": {
     other: "English", tagline: "離線的 BIP39 助憶詞產生器：燒錄和驗證韌體",
+    raccoon: "不要相信這隻浣熊。", raccoon_text: "燒錄這裡釋出的檔案，就是在相信它；這一頁只是方便試用。更好的做法是自己審查原始碼、自己編譯，再燒自己的檔案（第 4 段），或乾脆自己做一個。", readme: "怎麼做",
     warning: "這是概念驗證的硬體，沒有經過第三方審計；熵評估是專案自己做的，只測過一塊板。不要拿它產生的助憶詞保管真的資產。",
     s1: "1. 接上板子", s1_text: "拔掉 PWR 孔，用傳輸線把 FW 孔接到電腦。FW 孔一供電，晶片就停在燒錄模式，裡面的韌體不會執行。",
     unsupported: "這個瀏覽器不支援 WebUSB。請用電腦版的 Chrome 或 Edge，或照第 4 段用 UF2 檔案燒錄。",
@@ -25,6 +26,7 @@ const TEXT = {
   },
   en: {
     other: "中文", tagline: "Offline BIP39 seed generator: flash and verify its firmware",
+    raccoon: "Trust no raccoon.", raccoon_text: "Flashing the file released here means trusting it; this page is only for trying things out. Better: audit the source, build it and flash your own file (part 4), or build your own device.", readme: "How",
     warning: "This is proof-of-concept hardware. It has had no third-party audit; its entropy was assessed only by the project itself, on one board. Do not keep real funds on seed words it makes.",
     s1: "1. Plug in the board", s1_text: "Unplug the PWR port and connect the FW port to your computer with a data cable. While FW has power the chip stays in its boot loader and the firmware in it does not run.",
     unsupported: "This browser has no WebUSB. Use Chrome or Edge on a computer, or the UF2 file in part 4.",
@@ -57,6 +59,7 @@ function draw() {
   document.documentElement.lang = language;
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = t()[e.dataset.t];
   $("language").textContent = t().other;
+  $("readme").href = "https://github.com/dacapo1142/trust-no-raccoon" + (language === "en" ? "#readme" : "/blob/main/README.zh-Hant.md");
   if (release) {
     $("release").textContent = t().release(release);
     for (const k of ["bin", "uf2"]) { $(k).textContent = release[k]; $(k).href = "firmware/" + release[k]; $(k + "_hash").textContent = release[k + "_sha256"]; }

@@ -1,9 +1,9 @@
 {
   "version": "0.3",
   "date": "2026-12-26",
-  "bin": "entropanda-0.3.bin",
+  "bin": "trust-no-raccoon-0.3.bin",
   "bin_bytes": 84648,
   "bin_sha256": "dcd355a1683121990330806639ec19f7a6f0602d859f0f2c1274e7bdfbafe2e3",
-  "uf2": "entropanda-0.3.uf2",
+  "uf2": "trust-no-raccoon-0.3.uf2",
   "uf2_sha256": "5fe3385dde27afe8417428280353aacbbb647120b4b4151ada47aca2547aef39"
 }
