@@ -2,7 +2,7 @@
 //
 //   - Runs from flash when the board gets its power from the PWR inlet. It contains no USB, no serial port and nothing
 //     that writes the flash or the OTP. (test build, TEST_USB: from RAM over the FW port, with USB; see test_board.py.)
-//   - Nothing secret outlives the page it is on: button B held for two seconds, or a new start, clears it.
+//   - Nothing secret outlives the pages it is shown on: button B held for two seconds, or a new start, clears it.
 //   - If any source fails its health test there are no words at all.
 //
 // Sources, one after the other: M the chip's own TRNG, B the loop of op-amps (GPIO6-9), C the oscillator's jitter
@@ -34,6 +34,12 @@ static uint faults;                                             // a bit for eac
 enum { SW1_EN = 6, SW2_EN = 7, CMP1 = 8, CMP2 = 9, OSC = 10, POGO = 12, HV_EN = 13, BTN_A = 14, BTN_B = 15,
        LCD5V_EN = 16, SCS = 17, SCLK = 18, SI = 19, EXTCOMIN = 20, DISP = 21 };
 #define HV_LIMIT 18.0f
+
+// You have found it. The released firmware starts with a page that tells people not to trust it. If you got here by
+// reading the code, set this to 1 and build your own; if you only searched for the switch, the page was meant for you.
+#ifndef I_READ_THE_SOURCE
+#define I_READ_THE_SOURCE 0
+#endif
 
 #ifndef RAW_BYTES
 #define RAW_BYTES (192 * 1024)                                  // the raw data of one source at a time
@@ -465,7 +471,7 @@ static bool generate(void) {
 
 // ---- buttons ----
 typedef struct { uint pin, low; bool down, held; } button_t;
-static button_t a = {.pin = BTN_A}, b = {.pin = BTN_B};
+static button_t a = {.pin = BTN_A, .down = true}, b = {.pin = BTN_B, .held = true};      // held since before the start: let go first
 
 // Called every 5 ms. True once per press: after 20 ms, or after hold ms if hold is not 0.
 static bool pressed(button_t *k, uint hold) {
@@ -475,16 +481,19 @@ static bool pressed(button_t *k, uint hold) {
     return false;
 }
 
-enum { START, WORDS, PROOF, VALUES, FAILURE, DARK } page;
+enum { START, WORDS, PROOF, VALUES, FAILURE, DARK, QR, WARNING } page;       // the tests know them by number
+static bool rebooted;                                           // by the watchdog; said once
 
-static void go(uint to, bool rebooted) {
+static void go(uint to) {
     page = to;
     if (to == START || to == DARK) forget();
     if (to == DARK) { display_off(); return; }
     display_on();
     switch (to) {
-        case START: ui_start(rebooted); break;
+        case WARNING: ui_warning(); break;
+        case START: ui_start(rebooted); rebooted = false; break;
         case WORDS: ui_words(words); break;
+        case QR: ui_qr(words); break;
         case PROOF: ui_proof(key, seed); break;
         case VALUES: ui_values(&rep); break;
         default: ui_failed(&rep);
@@ -495,15 +504,16 @@ static void go(uint to, bool rebooted) {
 
 static void press_a(void) {
     switch (page) {
-        case START: case FAILURE: go(generate() ? WORDS : FAILURE, false); break;
-        case WORDS: go(PROOF, false); break;
-        case PROOF: go(VALUES, false); break;
-        case VALUES: go(WORDS, false); break;
-        default: go(START, false);
+        case START: case FAILURE: go(generate() ? WORDS : FAILURE); break;
+        case WORDS: go(QR); break;
+        case QR: go(PROOF); break;
+        case PROOF: go(VALUES); break;
+        case VALUES: go(WORDS); break;
+        default: go(START);
     }
 }
 
-static void hold_b(void) { go(page == START ? DARK : START, false); }
+static void hold_b(void) { go(page == START ? DARK : START); }
 
 #ifdef TEST_USB
 static void test_commands(void) {                               // the answers end with a line END
@@ -521,7 +531,7 @@ static void test_commands(void) {                               // the answers e
         case 'f': exporting = true; send_raw("fb", fb, sizeof fb); exporting = false; break;
         case 'r': exporting = true; send_raw("ram", (void *)SRAM_BASE, SRAM_END - SRAM_BASE); exporting = false; break;
         case 'w': while (true) tight_loop_contents();           // the watchdog has to end this
-        case 'u': go(DARK, false); printf("END\n"); stdio_flush(); sleep_ms(100); reset_usb_boot(0, 0); break;
+        case 'u': go(DARK); printf("END\n"); stdio_flush(); sleep_ms(100); reset_usb_boot(0, 0); break;
         default: printf("commands: a g b s f r h w 0 1 2 u\n");
     }
     printf("page %d lit %d HV_EN %d LCD5V_EN %d self test %s\n", page, lit, gpio_get(HV_EN), gpio_get(LCD5V_EN), self_test() ? self_test() : "passed");
@@ -540,7 +550,7 @@ int main(void) {
     out_low(SW1_EN);
     out_low(SW2_EN);
     for (uint p = SCS; p <= DISP; p++) out_low(p);
-    bool rebooted = watchdog_caused_reboot();
+    rebooted = watchdog_caused_reboot();
     watchdog_enable(500, true);                                 // a hang with the high voltage on ends within half a second
     as_input(CMP1, false);
     as_input(CMP2, false);
@@ -560,7 +570,7 @@ int main(void) {
         show();
         while (true) nap(100);
     }
-    go(START, rebooted);
+    go(I_READ_THE_SOURCE ? START : WARNING);
     while (true) {
         nap(5);
         if (pressed(&a, 0) && gpio_get(BTN_B)) press_a();

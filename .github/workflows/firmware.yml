@@ -1,0 +1,157 @@
+# Builds the firmware from this source on GitHub's machines, for every push to main, every tag v* and every pull request.
+# The build has to give the very file that is in docs/firmware/ (which the web page flashes and which was built on another
+# computer), or it fails. For a tag such as v0.4 the files built here go to the release page, with a signed statement of
+# where they came from.
+#
+# Actions and git repositories are pinned by commit, the cross compiler by its SHA-256. The runner's own tools and the
+# packages the tests need are not pinned; against those there is the comparison, made again right before the release.
+name: firmware
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions: {}
+env:
+  SDK_COMMIT: 079c6f39023649b154152db30f1d781e884879bc            # raspberrypi/pico-sdk 2.3.1; it pins TinyUSB itself
+  PICOTOOL_COMMIT: 2041936441b48a3cc53ae3da9e805229fe8f4e18       # raspberrypi/picotool 2.3.1, writes the .uf2
+  GCC_URL: https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu/14.3.rel1/binrel/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi.tar.xz
+  GCC_SHA256: 8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1    # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the compiler
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gcc.tar.xz" "$GCC_URL"
+          echo "$GCC_SHA256  $RUNNER_TEMP/gcc.tar.xz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/gcc"
+          tar -xf "$RUNNER_TEMP/gcc.tar.xz" -C "$RUNNER_TEMP/gcc" --strip-components=1
+          echo "$RUNNER_TEMP/gcc/bin" >> "$GITHUB_PATH"
+
+      - name: Get the Pico SDK
+        run: |
+          sdk=firmware/third_party/pico-sdk-2.3.1
+          git init -q "$sdk"
+          git -C "$sdk" fetch -q --depth 1 https://github.com/raspberrypi/pico-sdk "$SDK_COMMIT"
+          git -C "$sdk" checkout -q FETCH_HEAD
+          git -C "$sdk" submodule update --init --depth 1 lib/tinyusb
+
+      - name: Build
+        working-directory: firmware/app
+        run: |
+          arm-none-eabi-gcc --version | head -1
+          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DPICOTOOL_GIT_BRANCH="$PICOTOOL_COMMIT"
+          cmake --build build
+
+      - name: Name the files after the version
+        id: files
+        run: |
+          version=$(jq -r .version docs/firmware/release.json)
+          grep -q "\"$version\")" firmware/app/CMakeLists.txt
+          mkdir out
+          cp firmware/app/build/seed_trng.bin "out/trust-no-raccoon-$version.bin"
+          cp firmware/app/build/seed_trng.uf2 "out/trust-no-raccoon-$version.uf2"
+          cd out
+          sha256sum trust-no-raccoon-* | tee SHA256SUMS
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9    # v7.0.2
+        with:
+          name: firmware
+          path: out/
+
+      - name: Compare with the files in docs/firmware
+        run: for f in out/trust-no-raccoon-*; do cmp "$f" "docs/firmware/$(basename "$f")"; done
+    outputs:
+      version: ${{ steps.files.outputs.version }}
+
+  # On a machine of its own, because it installs packages from elsewhere.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1    # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests that need no board
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends zbar-tools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q numpy pillow
+          "$RUNNER_TEMP/venv/bin/python" firmware/app/test_core.py
+          "$RUNNER_TEMP/venv/bin/python" firmware/app/test_qr.py
+          node --test tests/*.test.mjs
+
+  # Only this job may write to the repository. It runs nothing from the source; it only passes the built files on.
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333    # v8.0.2
+        with:
+          name: firmware
+          path: out
+      - name: The tag has to name the version that was built
+        run: test "$GITHUB_REF_NAME" = "v$VERSION"
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+      - name: Compare once more with docs/firmware, as GitHub keeps it
+        run: |
+          cd out
+          for f in "trust-no-raccoon-$VERSION.bin" "trust-no-raccoon-$VERSION.uf2"; do
+            gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/docs/firmware/$f?ref=$GITHUB_SHA" > ../wanted
+            cmp ../wanted "$f"
+          done
+          sha256sum "trust-no-raccoon-$VERSION.bin" "trust-no-raccoon-$VERSION.uf2" > SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6    # v4.2.2
+        with:
+          subject-path: |
+            out/trust-no-raccoon-${{ needs.build.outputs.version }}.bin
+            out/trust-no-raccoon-${{ needs.build.outputs.version }}.uf2
+      - name: Write the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cat > notes.md <<END
+          **Don't trust this file.** Read the source, build it yourself and flash your own. This one starts with a warning page that says so; the switch that turns it off is in the source.
+
+          Built by GitHub Actions from commit $GITHUB_SHA: [the log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). It is the same file, bit for bit, as the one in \`docs/firmware/\`, which was built on another computer.
+
+          \`\`\`
+          $(cat out/SHA256SUMS)
+          \`\`\`
+
+          To check that a downloaded file was built here:
+
+          \`\`\`
+          gh attestation verify trust-no-raccoon-$VERSION.uf2 --repo $GITHUB_REPOSITORY
+          \`\`\`
+
+          That proves where the file came from. It does not prove that the source is honest.
+          END
+          gh release create "$GITHUB_REF_NAME" "out/trust-no-raccoon-$VERSION.bin" "out/trust-no-raccoon-$VERSION.uf2" out/SHA256SUMS --verify-tag --title "Firmware $VERSION" --notes-file notes.md

@@ -6,6 +6,7 @@ typedef unsigned int uint;
 #include "pico.h"
 #endif
 #include "ui.h"
+#include "qr.h"
 #include "assets.h"
 
 uint8_t fb[240][50];
@@ -36,6 +37,19 @@ static void head(const strip_t *left, const strip_t *right) {
     strip(6, 2, left);
     if (right) strip(394 - right->w, 2, right);
     box(0, 22, 400, 1);
+}
+
+void ui_warning(void) {
+    clear();
+    box(0, 0, 400, 10);
+    box(0, 230, 400, 10);
+    centred(26, &t_warn);
+    centred(72, &t_warn_1);
+    centred(108, &t_warn_2);
+    centred(130, &t_warn_3);
+    static const char url[] = "github.com/dacapo1142/trust-no-raccoon";
+    text((400 - (sizeof url - 1) * font_hex.w) / 2, 160, &font_hex, url);
+    centred(196, &t_warn_ok);
 }
 
 void ui_start(bool rebooted) {
@@ -82,6 +96,17 @@ void ui_words(const uint16_t index[24]) {
         text(6 + 133 * (i / 8), 28 + 26 * (i % 8), &font_word, t);
     }
     wipe(t, sizeof t);
+}
+
+void ui_qr(const uint16_t index[24]) {          // 6 pixels, 0.88 mm, to a module, with more than the four white ones it needs
+    uint32_t row[QR_N];
+    clear();
+    seed_qr(index, row);
+    for (uint y = 0; y < QR_N; y++) for (uint x = 0; x < QR_N; x++) if (row[y] >> x & 1) box(33 + 6 * x, 33 + 6 * y, 6, 6);
+    wipe(row, sizeof row);
+    static const strip_t *const side[] = {&t_qr, &t_qr_1, &t_qr_2, &t_qr_3, &t_next, &t_clear};
+    static const uint8_t at[] = {30, 72, 94, 116, 166, 188};
+    for (uint i = 0; i < 6; i++) strip(238, at[i], side[i]);
 }
 
 static void hex_lines(uint y, char mark, const uint8_t *p) {

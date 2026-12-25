@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import analyse, analyse_a
 DATA = os.path.join(HERE, "../bringup/data")
 lib = os.path.join(tempfile.mkdtemp(), "core.dylib")
-subprocess.run(["clang", "-shared", "-O2", "-Wall", "-Wextra", "-Wno-unused-parameter", "-fsanitize=undefined", "-DHOST_TEST", "-o", lib, os.path.join(HERE, "core.c")], check=True)
+subprocess.run(["clang", "-shared", "-fPIC", "-O2", "-Wall", "-Wextra", "-Wno-unused-parameter", "-fsanitize=undefined", "-fsanitize-trap=undefined", "-DHOST_TEST", "-o", lib, os.path.join(HERE, "core.c"), "-lm"], check=True)
 L = C.CDLL(lib); u, f, b = C.c_uint, C.c_float, C.c_bool
 class A(C.Structure): _fields_ = [("mean_v", f), ("sd_mv", f), ("off_mv", f), ("clipped", f), ("fresh", f), ("fresh_lo", f), ("run", u), ("common", u), ("ok", b)]
 class B(C.Structure): _fields_ = [("ones", f), ("entropy", f), ("run", u), ("ok", b)]
@@ -38,6 +38,7 @@ for i in range(2000):
     x = bytes(p ^ q ^ r ^ s for p, q, r, s in zip(*k)); good &= seed.raw == x and [L.bip39_word(j).decode() for j in ix] == mnemonic(x)
 check("XOR and BIP39 of 2000 random cases, same as Python", good)
 
+if not glob.glob(DATA + "/*-A.txt"): print("no recordings of a board here: the health tests are left out\n%d things wrong" % bad); sys.exit(bad > 0)
 def a(on, off): r = A(); on = np.asarray(on, np.uint16); off = np.asarray(off, np.uint16); L.health_a(ptr(on), len(on), ptr(off), len(off), C.byref(r)); return r
 rec = [analyse_a.read(n) for n in sorted(glob.glob(DATA + "/*-A.txt") + glob.glob(DATA + "/*-O.txt"))]
 on = [d["x11"] for s, _, _, d in rec if s == "on"]; off = [d["x11"] for s, _, _, d in rec if s == "off"]

@@ -29,25 +29,34 @@ picotool load -v firmware/app/build/seed_trng.elf
 
 | 畫面 | A | B 按住兩秒 |
 |---|---|---|
+| 警告（只有釋出的韌體，每次開機） | 到開始 | 到開始 |
 | 開始 | 收集亂數，約 1 分鐘，然後顯示 24 個字 | 關螢幕，再按 A 打開 |
-| 助憶詞 → 驗算 → 量測值 | 下一頁，循環 | 清除，回到開始 |
+| 助憶詞 → QR code → 驗算 → 量測值 | 下一頁，循環 | 清除，回到開始 |
 | 有來源不合格 | 再試一次 | 回到開始 |
 
 **拔線之前先按住 B 清除。** 直接拔線的話，螢幕和 RAM 會不會留下痕跡還沒有測過。
+
+**QR code。** 標準的 [SeedQR](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md)：每個字在字表裡的編號（從 0 算起）寫成四位數，共 96 個數字。只給離線的簽名裝置掃，掃完核對它顯示的 24 個字。
+
+**警告。** 釋出的韌體每次開機都會先提醒不要相信它。讀過原始碼、自己編譯的人可以關掉；開關寫在原始碼裡，這裡不說在哪。關掉以後編出來的檔案就和釋出的不同，所以要比對雜湊時，用沒改過的原始碼編。
 
 **驗算。** `K = SHA-256("seed-trng/A" 接原始資料)`，B、C、M（晶片內建）同樣；四個 K 相 XOR 就是「=」那一列，照 BIP39 轉成 24 個字。
 
 | 檔案 | 內容 |
 |---|---|
 | `core.c` | 雜湊、BIP39、健康測試；不碰硬體 |
+| `qr.c` | 把 24 個字編成 QR code；不碰硬體 |
 | `ui.c` | 每一頁怎麼畫；不碰硬體 |
 | `app.c` | 收集、螢幕、高壓、按鍵 |
 | `english.txt` | BIP39 英文字表，SHA-256 和公開值相同；開機時韌體會再算一次 |
 | `test_core.py` | 在電腦上測 `core.c`：和 hashlib 比對，餵板子錄下的資料和各種壞掉的來源 |
+| `test_qr.py` | 把 QR 那一頁交給 ZBar 解回來：規格的範例、308 組助憶詞、100 張弄髒的圖 |
 | `test_ui.py` | 把每一頁畫成 `pages.png` |
 | `load_test.py`、`test_board.py`、`test_faults.py` | 在板子上測：測試版 `seed_trng_test` 只載進 RAM、帶 USB，把原始資料傳回電腦重算。**測試版產生的字到過電腦，不能用** |
 
-中文是用 Noto Sans CJK TC（SIL 開放字型授權）畫成點陣放進去的，0.3 版起；0.2 版用的是 macOS 內建的黑體。除了字型和版本號，0.3 和 0.2 的程式相同。
+中文是用 Noto Sans CJK TC（SIL 開放字型授權）畫成點陣放進去的，0.3 版起。0.4 版加上警告和 QR code。
+
+**發佈。** `.github/workflows/firmware.yml` 每次推送都在 GitHub 的機器上編譯，並和 `docs/firmware/` 的檔案比對，不同就失敗。推送 `v0.4` 這樣的標籤時，才把 GitHub 編的檔案放到發佈頁，附上 SHA-256 和來源證明。發佈新版的順序：改 `CMakeLists.txt` 的版本號、編譯、把檔案和 `release.json` 放進 `docs/firmware/`、推送並等 GitHub 編過，最後才推標籤。
 
 ## 測試程式（`bringup/`）
 

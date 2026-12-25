@@ -25,7 +25,7 @@ From best to worst:
 1. **Take only the idea** and build the rest yourself.
 2. **Change it.** Your own firmware, your own circuit, your own parts.
 3. **Use it as it is, but check everything.** Let an AI of your choice audit every file, build the firmware yourself, order the boards yourself. The implant above would work just as well in this device, if somebody else built it for you.
-4. **Flash the released file** from the [web page](https://dacapo1142.github.io/trust-no-raccoon/). Good for trying the board. It means trusting the raccoon.
+4. **Flash the released file** from the [web page](https://dacapo1142.github.io/trust-no-raccoon/) or the [release page](https://github.com/dacapo1142/trust-no-raccoon/releases). Good for trying the board. It means trusting the raccoon, so this firmware starts with a warning every time. There is a switch that turns the warning off. It is in the source, and nowhere else: whoever reads the code will find it.
 
 Everything this repo says about itself is a claim too, including "reviewed", "tested" and the entropy figures. An audit that finds nothing is no proof either; use a different AI from the one that wrote the code if you can, since it may share its blind spots.
 
@@ -34,7 +34,7 @@ Good places to start looking:
 | Question | Where |
 |---|---|
 | Do the words come from the noise, and only from it? | `firmware/app/app.c`, `firmware/app/core.c` |
-| Is the released file really built from this source? | build it, compare with `docs/firmware/` |
+| Is the released file really built from this source? | build it, compare with `docs/firmware/` and with what `.github/workflows/firmware.yml` builds on GitHub |
 | Do the manufacturing files match the schematic? | `hardware/host/` |
 | Is there a part on the board that is not in the schematic? | the board in your hand |
 | Is the web page honest? | `docs/app.js`, `docs/picoboot.js` |
@@ -46,12 +46,13 @@ Good places to start looking:
 
 - **Four sources, mixed with XOR.** Avalanche noise, thermal noise, the jitter of an oscillator, and the random number generator inside the RP2354A. Each one is health-tested and hashed on its own; the result is as good as the best of them. If any source fails its test, no words are shown.
 - **No way out.** No radio, no battery, and the release firmware has no USB or serial code and never writes flash. Words exist in RAM and on the display only, until you hold button B or cut the power.
+- **Words, and a QR code.** After the 24 words comes a page with the same words as a [SeedQR](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md), for offline signing devices with a camera. Never scan it with a phone: whoever has the picture has the wallet.
 - **You can check it.** The proof page shows the four values and their XOR, so the words can be recomputed by hand. The build is reproducible, the chip's read-back is left open, and there is no secure boot to trust.
 - **Two USB-C ports.** PWR only supplies power; its data lines are not connected. FW is for flashing: while it has power, the chip stays in its ROM boot loader and the firmware does not run.
 
 ## Flash and verify
 
-Build it yourself: [firmware/README.md](firmware/README.md). With the same compiler version the result is the same file, bit for bit.
+Build it yourself: [firmware/README.md](firmware/README.md). With the same compiler version the result is the same file, bit for bit. GitHub builds it as well, for every change: the files on the [release page](https://github.com/dacapo1142/trust-no-raccoon/releases) come from there, and the build fails if they differ from the ones in `docs/firmware/`.
 
 To try the released file, open the [web flasher](https://dacapo1142.github.io/trust-no-raccoon/) in Chrome or Edge on a computer, or drop the UF2 file onto the `RP2350` drive. The page can also flash the file you built. It erases the whole flash, writes the firmware and reads the whole flash back, but a web page can lie about its own result: check with `picotool save`, as the page explains.
 

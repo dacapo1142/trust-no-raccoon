@@ -25,7 +25,7 @@
 1. **只拿走概念**，其餘自己建構。
 2. **改它。** 開發自己的韌體，修改電路，換成自己選的零件。
 3. **照用，但全部檢查。** 用你自己選的 AI 審查每一個檔案，自己編譯韌體，自己下單電路板。如果板子是別人替你做的，上面那種後門放進這台裝置一樣有效。
-4. **直接燒錄釋出的檔案**，用[網頁](https://dacapo1142.github.io/trust-no-raccoon/)就可以。適合試玩板子，但這就是在相信浣熊。
+4. **直接燒錄釋出的檔案**，用[網頁](https://dacapo1142.github.io/trust-no-raccoon/)或到[發佈頁](https://github.com/dacapo1142/trust-no-raccoon/releases)下載。適合試玩板子，但這就是在相信浣熊，所以這份韌體每次開機都會先跳出警告。警告可以關掉，開關只寫在原始碼裡：讀過程式的人自然會找到。
 
 這個 repo 對自己的描述也都只是聲稱，包括「審查過」、「測試過」和熵的數字。審查沒有找到問題，也不是證明；可以的話，用和寫程式的不同的 AI 來審，因為同一個 AI 可能漏掉同樣的錯。
 
@@ -34,7 +34,7 @@
 | 問題 | 看哪裡 |
 |---|---|
 | 助憶詞是不是只從雜訊來？ | `firmware/app/app.c`、`firmware/app/core.c` |
-| 釋出的檔案真的是這份原始碼編的嗎？ | 自己編譯，和 `docs/firmware/` 比對 |
+| 釋出的檔案真的是這份原始碼編的嗎？ | 自己編譯，和 `docs/firmware/` 以及 GitHub 用 `.github/workflows/firmware.yml` 編的檔案比對 |
 | 製造檔和電路圖一致嗎？ | `hardware/host/` |
 | 板子上有沒有電路圖裡沒有的零件？ | 你手上的板子 |
 | 燒錄網頁誠實嗎？ | `docs/app.js`、`docs/picoboot.js` |
@@ -46,12 +46,13 @@
 
 - **四個來源，用 XOR 混在一起。** 突崩雜訊、熱雜訊、振盪器的抖動，加上 RP2354A 內建的亂數產生器。每一個都各自做健康測試、各自雜湊，結果至少和其中最好的一個一樣好。有任何一個不合格就不顯示助憶詞。
 - **沒有外洩的路。** 沒有無線、沒有電池；正式韌體沒有 USB 和序列埠的程式，也不寫 flash。助憶詞只在 RAM 和螢幕上，按住 B 或斷電就清除。
+- **24 個字，還有 QR code。** 助憶詞的下一頁是同一組字的 [SeedQR](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md)，給有鏡頭的離線簽名裝置掃描。不要用手機掃：誰有這張圖，誰就有這個錢包。
 - **可以自己驗證。** 驗算頁列出四個值和它們的 XOR，可以手動重算。韌體的編譯結果可以重現，晶片開放讀回，也沒有要你信任的 secure boot。
 - **兩個 USB-C 孔。** PWR 只供電，資料線沒有接。FW 用來燒錄：它一供電，晶片就停在 ROM 的燒錄模式，韌體不會執行。
 
 ## 燒錄和驗證
 
-自己編譯：[firmware/README.md](firmware/README.md)。編譯器版本相同的話，編出來的檔案一個位元都不差。
+自己編譯：[firmware/README.md](firmware/README.md)。編譯器版本相同的話，編出來的檔案一個位元都不差。每次改動 GitHub 也會自己編一次：[發佈頁](https://github.com/dacapo1142/trust-no-raccoon/releases)的檔案就是在那裡編的，和 `docs/firmware/` 的不同就不會發佈。
 
 想先試釋出的檔案，用電腦版的 Chrome 或 Edge 打開[網頁燒錄](https://dacapo1142.github.io/trust-no-raccoon/)，或把 UF2 檔案拖進 `RP2350` 磁碟；網頁也可以燒你自己編譯的檔案。它會清空整顆 flash、寫入韌體，再整顆讀回來比對，但網頁可以謊報自己的結果，要用 `picotool save` 自己核對，做法寫在網頁上。
 

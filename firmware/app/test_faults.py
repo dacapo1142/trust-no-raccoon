@@ -16,6 +16,7 @@ def ask(c, wait=10):
         if select.select([fd], [], [], .2)[0]: b += os.read(fd, 65536)
     return b.decode("ascii", "replace").replace("\r", "")
 how = sys.argv[1]
+if "page 7" in ask("s"): ask("a")                       # the warning after a fresh start
 if " h w 0 1 2 " not in ask("?"): raise SystemExit("the board runs an older test build: send u, then load the new one")
 if how == "w":
     t = ask("h"); check("high voltage on", "high voltage on" in t and "HV_EN 1" in t); os.write(fd, b"w"); t0 = time.time()
