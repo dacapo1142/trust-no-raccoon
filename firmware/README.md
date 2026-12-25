@@ -54,7 +54,7 @@ picotool load -v firmware/app/build/seed_trng.elf
 | `test_ui.py` | 把每一頁畫成 `pages.png` |
 | `load_test.py`、`test_board.py`、`test_faults.py` | 在板子上測：測試版 `seed_trng_test` 只載進 RAM、帶 USB，把原始資料傳回電腦重算。**測試版產生的字到過電腦，不能用** |
 
-中文是用 Noto Sans CJK TC（SIL 開放字型授權）畫成點陣放進去的，0.3 版起。0.4 版加上警告和 QR code。
+中文是用 Noto Sans CJK TC（SIL 開放字型授權）畫成點陣放進去的，0.3 版起。0.4 版加上警告和 QR code。0.5 版把 QR 頁的說明寫清楚。
 
 **發佈。** `.github/workflows/firmware.yml` 每次推送都在 GitHub 的機器上編譯，並和 `docs/firmware/` 的檔案比對，不同就失敗。推送 `v0.4` 這樣的標籤時，才把 GitHub 編的檔案放到發佈頁，附上 SHA-256 和來源證明。發佈新版的順序：改 `CMakeLists.txt` 的版本號、編譯、把檔案和 `release.json` 放進 `docs/firmware/`、推送並等 GitHub 編過，最後才推標籤。
 

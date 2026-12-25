@@ -11,7 +11,7 @@ pico_sdk_init()
 foreach(name seed_trng seed_trng_test)
 add_executable(${name} app.c core.c qr.c ui.c)
 pico_set_program_name(${name} ${name})
-pico_set_program_version(${name} "0.4")
+pico_set_program_version(${name} "0.5")
 pico_generate_pio_header(${name} ${CMAKE_CURRENT_LIST_DIR}/../bringup/bringup.pio)
 # -mlong-calls: calls between flash and RAM without the linker's jump stubs, which it puts in another order on Linux than
 # on a Mac. With it both make the same file.

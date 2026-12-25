@@ -46,7 +46,7 @@ Good places to start looking:
 
 - **Four sources, mixed with XOR.** Avalanche noise, thermal noise, the jitter of an oscillator, and the random number generator inside the RP2354A. Each one is health-tested and hashed on its own; the result is as good as the best of them. If any source fails its test, no words are shown.
 - **No way out.** No radio, no battery, and the release firmware has no USB or serial code and never writes flash. Words exist in RAM and on the display only, until you hold button B or cut the power.
-- **Words, and a QR code.** After the 24 words comes a page with the same words as a [SeedQR](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md), for offline signing devices with a camera. Never scan it with a phone: whoever has the picture has the wallet.
+- **Words, and a QR code.** After the 24 words comes a page with a [SeedQR](https://github.com/SeedSigner/seedsigner/blob/dev/docs/seed_qr/README.md), for offline signing devices with a camera. It holds the words' numbers in the BIP39 list, four digits each, so a phone shows only digits. They are the seed all the same: never scan it with a phone.
 - **You can check it.** The proof page shows the four values and their XOR, so the words can be recomputed by hand. The build is reproducible, the chip's read-back is left open, and there is no secure boot to trust.
 - **Two USB-C ports.** PWR only supplies power; its data lines are not connected. FW is for flashing: while it has power, the chip stays in its ROM boot loader and the firmware does not run.
 

@@ -104,9 +104,9 @@ void ui_qr(const uint16_t index[24]) {          // 6 pixels, 0.88 mm, to a modul
     seed_qr(index, row);
     for (uint y = 0; y < QR_N; y++) for (uint x = 0; x < QR_N; x++) if (row[y] >> x & 1) box(33 + 6 * x, 33 + 6 * y, 6, 6);
     wipe(row, sizeof row);
-    static const strip_t *const side[] = {&t_qr, &t_qr_1, &t_qr_2, &t_qr_3, &t_next, &t_clear};
-    static const uint8_t at[] = {30, 72, 94, 116, 166, 188};
-    for (uint i = 0; i < 6; i++) strip(238, at[i], side[i]);
+    static const strip_t *const side[] = {&t_qr, &t_qr_1, &t_qr_2, &t_qr_3, &t_qr_4, &t_next, &t_clear};
+    static const uint8_t at[] = {28, 66, 86, 114, 134, 172, 192};
+    for (uint i = 0; i < sizeof at; i++) strip(238, at[i], side[i]);
 }
 
 static void hex_lines(uint y, char mark, const uint8_t *p) {
