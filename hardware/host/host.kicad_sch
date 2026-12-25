@@ -1,0 +1,478 @@
+(kicad_sch
+	(version 20250114)
+	(generator "seed_trng_generator")
+	(generator_version "10.0")
+	(uuid "c8632d8b-f07b-541e-8da1-2791859bcf1a")
+	(paper "A3")
+	(title_block
+		(title "Seed TRNG host")
+		(date "2026-11-27")
+		(rev "0.1")
+		(company "Seed TRNG host, PoC")
+		(comment 1 "Draft. Not fabricated or measured.")
+	)
+	(lib_symbols)
+	(text "Sheets. Nets cross between sheets through global labels of the same name."
+		(exclude_from_sim no)
+		(at 25.4 22.86 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "49cee86a-d619-58c7-ad29-d1e5c02f29d0")
+	)
+	(text "J1 J2 U1-U5. Two USB-C inlets, ideal-diode ORing, 3.3 V, analog 3.3 V, display 5 V."
+		(exclude_from_sim no)
+		(at 27.94 44.45 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "12d0bc78-9af1-5c62-8b89-5b698c2dd98e")
+	)
+	(text "U6-U10 Q1 Q2. FW_PRESENT, RUN pulse, QSPI_SS strap, D+/D- switches."
+		(exclude_from_sim no)
+		(at 150.64 44.45 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2ec7c9f7-b927-5291-be5e-518c8e4bc3cb")
+	)
+	(text "U11 Y1 L1 J3 J4. RP2354A, core regulator, crystal, SWD, UART, QSPI test pads."
+		(exclude_from_sim no)
+		(at 273.34 44.45 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "36ddd3a6-2c42-5b1f-a372-f43bcd948647")
+	)
+	(text "U12 U13 L2 D3 Q3. Boost, Zener or transistor noise source, two gain taps to the ADC."
+		(exclude_from_sim no)
+		(at 27.94 77.47 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "00e57a54-a68f-5d21-81fa-bf349374402f")
+	)
+	(text "U14-U17. Modular entropy multiplier, two phases driven by PIO."
+		(exclude_from_sim no)
+		(at 150.64 77.47 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0e5d812-29ad-5d50-9197-71cb530fd702")
+	)
+	(text "U18. Schmitt RC oscillator timed by PIO."
+		(exclude_from_sim no)
+		(at 273.34 77.47 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "ea94aeff-b996-5124-b6bb-dd7acda1b8f1")
+	)
+	(text "J5 SW1 SW2 U19 D5 H1-H4. Memory LCD, two buttons, optocoupler input from the pogo contacts, mounting holes."
+		(exclude_from_sim no)
+		(at 27.94 110.49 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "07a790b0-d39e-5546-bb69-ea2a5d2fd99e")
+	)
+	(text "Rails"
+		(exclude_from_sim no)
+		(at 25.4 132.08 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "cad4df76-687b-50f6-8c13-26de0aec6be1")
+	)
+	(text "VSYS about 5 V from the higher USB-C inlet. +3V3 digital. +3V3A analog, split into _TA _TB _TC."
+		(exclude_from_sim no)
+		(at 25.4 135.89 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "bfff2fe7-fcc2-5561-a9d1-4cfb08a6bc54")
+	)
+	(text "+5V_LCD only when LCD_5V_EN is high. VHV about 16.3 V only when HV_EN is high. +1V1 from the MCU's own regulator."
+		(exclude_from_sim no)
+		(at 25.4 139.192 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "d6e931b4-c6cd-5a9b-bc97-878c838c68c4")
+	)
+	(text "FW port sequence"
+		(exclude_from_sim no)
+		(at 25.4 145.034 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "90dc5f6c-0473-5d75-b9dd-52b661a74b53")
+	)
+	(text "VBUS_FW up, FW_PRESENT high about 5 ms later: RUN goes low and the D+/D- switches close in the same instant."
+		(exclude_from_sim no)
+		(at 25.4 148.844 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "08f3d1b6-f7e2-54b3-b19b-ee04608f663b")
+	)
+	(text "QSPI_SS is pulled low 2 to 7 ms later. RUN is released after 30 to 120 ms and the ROM enters the USB bootloader."
+		(exclude_from_sim no)
+		(at 25.4 152.146 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "ccc79323-4dc1-5dec-8de0-aa9cb1fec710")
+	)
+	(text "Before fabrication"
+		(exclude_from_sim no)
+		(at 25.4 157.988 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a069e251-a888-5c60-ad95-438799306b80")
+	)
+	(text "Paper design, not simulated or measured. See DESIGN.md section 9 for what the PoC must confirm."
+		(exclude_from_sim no)
+		(at 25.4 161.798 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "a9d17bdb-16ec-5bfa-9144-aec8a568be10")
+	)
+	(text "Not checked against real parts: the display with its FPC in J5, and the pogo connector J6."
+		(exclude_from_sim no)
+		(at 25.4 165.1 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left bottom)
+		)
+		(uuid "2e5736d9-9b46-5bf5-82cb-99381bc55679")
+	)
+	(sheet
+		(at 25.4 33.02)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "7d547696-24f8-57fc-993e-c4dd48757e3e")
+		(property "Sheetname" "USB-C inlets, supply ORing and rails"
+			(at 25.4 32.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 53.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 148.1 33.02)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a6c5c2bd-be94-58e3-914d-92d54c342cd8")
+		(property "Sheetname" "FW port: detect, reset, boot strap, data switch"
+			(at 148.1 32.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fwport.kicad_sch"
+			(at 148.1 53.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 270.8 33.02)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "30dd6e8f-3f29-5a86-baee-7c9502a313dd")
+		(property "Sheetname" "RP2354A core"
+			(at 270.8 32.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 270.8 53.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 66.04)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "ad12061b-687f-50f7-8d8c-9ba7e76da114")
+		(property "Sheetname" "TRNG A: avalanche noise"
+			(at 25.4 65.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trng_a.kicad_sch"
+			(at 25.4 86.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 148.1 66.04)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "928168dc-c915-5351-a632-5e8c3462b49f")
+		(property "Sheetname" "TRNG B: Infinite Noise"
+			(at 148.1 65.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trng_b.kicad_sch"
+			(at 148.1 86.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 270.8 66.04)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "3e234f96-a867-5562-badc-eb279d4ccb0d")
+		(property "Sheetname" "TRNG C: oscillator jitter"
+			(at 270.8 65.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trng_c.kicad_sch"
+			(at 270.8 86.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 99.06)
+		(size 110 20.32)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "e25098ad-11b9-5b97-8ec4-14048d8e89eb")
+		(property "Sheetname" "Display, buttons and pogo input"
+			(at 25.4 98.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ui.kicad_sch"
+			(at 25.4 119.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "host"
+				(path "/c8632d8b-f07b-541e-8da1-2791859bcf1a"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

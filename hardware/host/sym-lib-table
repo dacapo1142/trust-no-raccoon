@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "seed_trng")(type "KiCad")(uri "${KIPRJMOD}/seed_trng.kicad_sym")(options "")(descr "Seed TRNG host symbols"))
+)

@@ -1,0 +1,29 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,10.0.5*%
+%TF.CreationDate,2026-12-06T01:16:37+08:00*%
+%TF.ProjectId,host,686f7374-2e6b-4696-9361-645f70636258,A11 routed_ four layers_ 70 x 65 mm_ 66.2 over the lip under J6*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Paste,Bot*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 10.0.5) date 2026-12-06 01:16:37*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%ADD10R,1.400000X2.200000*%
+G04 APERTURE END LIST*
+D10*
+%TO.C,SW1*%
+X42750000Y13300000D03*
+X42750000Y5100000D03*
+X47250000Y13300000D03*
+X47250000Y5100000D03*
+%TD*%
+%TO.C,SW2*%
+X27250000Y5100000D03*
+X27250000Y13300000D03*
+X22750000Y5100000D03*
+X22750000Y13300000D03*
+%TD*%
+M02*

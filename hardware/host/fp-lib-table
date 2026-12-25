@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "seed_trng")(type "KiCad")(uri "${KIPRJMOD}/seed_trng.pretty")(options "")(descr "Seed TRNG host footprints"))
+)

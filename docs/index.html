@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>entropanda</title>
+<meta name="description" content="Flash and verify the firmware of entropanda, an offline BIP39 seed generator with three hardware noise sources.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="" width="72" height="72">
+  <div><h1>entropanda</h1><p data-t="tagline"></p></div>
+  <button id="language" type="button" class="quiet"></button>
+</header>
+<main>
+  <p class="notice" data-t="warning"></p>
+
+  <section>
+    <h2 data-t="s1"></h2>
+    <p data-t="s1_text"></p>
+    <p id="unsupported" class="notice" data-t="unsupported" hidden></p>
+    <button id="connect" type="button" data-t="connect"></button>
+    <p id="device" class="state" role="status"></p>
+  </section>
+
+  <section>
+    <h2 data-t="s2"></h2>
+    <p data-t="s2_text"></p>
+    <div class="row">
+      <button id="flash" type="button" data-t="flash" disabled></button>
+      <button id="check" type="button" class="second" data-t="check" disabled></button>
+    </div>
+    <div id="work" hidden><progress id="bar" max="1" value="0"></progress><p id="step" class="state" role="status"></p></div>
+    <div id="result" role="status" hidden><p id="verdict"></p><p id="detail"></p><p class="hash"><span data-t="read_back"></span><code id="found"></code></p><p class="hash"><span data-t="expected"></span><code id="wanted"></code></p></div>
+  </section>
+
+  <section>
+    <h2 data-t="s3"></h2>
+    <p data-t="s3_text"></p>
+  </section>
+
+  <section>
+    <h2 data-t="files"></h2>
+    <p id="release" class="state"></p>
+    <p class="hash"><a id="bin" download></a><code id="bin_hash"></code></p>
+    <p class="hash"><a id="uf2" download></a><code id="uf2_hash"></code></p>
+    <p data-t="uf2_text"></p>
+    <details>
+      <summary data-t="own"></summary>
+      <p data-t="own_text"></p>
+      <input id="file" type="file" accept=".uf2,.bin">
+      <p id="chosen" class="state" role="status"></p>
+    </details>
+    <details>
+      <summary data-t="trust"></summary>
+      <p data-t="trust_text"></p>
+      <pre>picotool save -r 0x10000000 0x10200000 flash.bin
+head -c <span id="size"></span> flash.bin | shasum -a 256</pre>
+    </details>
+  </section>
+</main>
+<footer><a href="https://github.com/dacapo1142/entropanda" data-t="source"></a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+; The level of one pin, once per system clock, 32 samples to a word, the first in bit 0.
+.program sampler
+.in 1 right auto 32
+.wrap_target
+    in pins, 1
+.wrap
+
+; TRNG B's two switches (side-set bit 0 = GPIO6 = switch 1, bit 1 = GPIO7 = switch 2), 0.5 us an instruction
+; at 2 MHz: 5 us each, 0.5 us with both open in between, never both closed. Both comparators (GPIO8, 9) are
+; read in the last 0.5 us of each phase, so a cycle of 11 us gives four bits:
+;   bit 0 comparator 1, bit 1 comparator 2 with switch 2 closed   -> bit 0 is the one that holds still
+;   bit 2 comparator 1, bit 3 comparator 2 with switch 1 closed   -> bit 3 is the one that holds still
+.program trngb
+.side_set 2
+.in 2 right auto 32
+.wrap_target
+    nop         side 0b10 [7]
+    nop         side 0b10
+    in pins, 2  side 0b10
+    nop         side 0b00
+    nop         side 0b01 [7]
+    nop         side 0b01
+    in pins, 2  side 0b01
+    nop         side 0b00
+.wrap

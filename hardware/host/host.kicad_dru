@@ -1,0 +1,24 @@
+(version 1)
+
+# Named rule areas are drawn on the board: BOOST.
+
+(rule "boost_switch_node_stays_home"
+	(condition "A.hasNetclass('HV_SWITCH') && !A.enclosedByArea('BOOST')")
+	(constraint disallow track via))
+
+# The USB4105 library land pattern puts two pads 0.194 mm from its plastic pegs.
+(rule "usb4105_land_pattern_exception"
+	(condition "A.memberOfFootprint('J2')")
+	(constraint hole_clearance (min 0.19mm)))
+
+# A screw or a locating pin goes through these holes: no copper, on any layer, nearer than 0.6 mm to the wall.
+(rule "mounting_and_tooling_holes"
+	(condition "A.memberOfFootprint('H*') || A.memberOfFootprint('TH*')")
+	(constraint hole_clearance (min 0.6mm)))
+
+# The contacts for an outside module, up to the optocoupler: other copper keeps 1.5 mm away on the same layer.
+# On In1 and In2 under them nothing lies: the rule areas POGO_ISOLATED and POGO_NO_FILL. The bottom layer,
+# 1.6 mm of board away, is left as it is (placement.py).
+(rule "pogo_isolation"
+	(condition "A.hasNetclass('POGO_ISOLATED') && !B.hasNetclass('POGO_ISOLATED')")
+	(constraint clearance (min 1.5mm)))

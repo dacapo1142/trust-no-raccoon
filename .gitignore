@@ -1,0 +1,23 @@
+# build output and caches
+build/
+__pycache__/
+*.log
+.DS_Store
+# downloaded: see firmware/README.md
+firmware/third_party/
+# recordings from one board
+firmware/bringup/data/
+# KiCad's local state, check reports, the layout's working files and old copies
+*.kicad_prl
+*.drc.json
+*-backups/
+fp-info-cache
+hardware/host/routing/
+hardware/host/backup-*/
+hardware/tools/
+hardware/enclosure/render/
+# screenshots of the board house's web pages
+hardware/host/jlcpcb-preview*.png
+# editor and assistant settings
+.claude/
+.vscode/
