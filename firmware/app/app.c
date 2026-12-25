@@ -35,7 +35,9 @@ enum { SW1_EN = 6, SW2_EN = 7, CMP1 = 8, CMP2 = 9, OSC = 10, POGO = 12, HV_EN = 
        LCD5V_EN = 16, SCS = 17, SCLK = 18, SI = 19, EXTCOMIN = 20, DISP = 21 };
 #define HV_LIMIT 18.0f
 
+#ifndef RAW_BYTES
 #define RAW_BYTES (192 * 1024)                                  // the raw data of one source at a time
+#endif
 #define RING_WORDS 8192                                         // 1.7 ms of the oscillator
 static union { uint32_t w[RAW_BYTES / 4]; uint16_t h[RAW_BYTES / 2]; } raw;
 static uint32_t ring[RING_WORDS] __attribute__((aligned(RING_WORDS * 4)));
@@ -276,9 +278,9 @@ static bool collect_m(size_t *n) {
 }
 
 static bool collect_b(size_t *n) {
-    // 1.44 s: 262144 bits that count. Measured 0.88 bit each knowing the last eight; claimed: half a bit.
+    // 1.44 s: 262144 bits that count. Claimed: 1/4 bit each; SP 800-90B's estimators give 0.39 (../entropy).
     enum { WORDS = 16 * 1024 };
-    _Static_assert(WORDS * 16 / 2 >= WANT_BITS, "B");
+    _Static_assert(WORDS * 16 / 4 >= WANT_BITS, "B");
     PIO pio = pio1;
     int sm = pio_claim_unused_sm(pio, true), ch = dma_claim_unused_channel(true);
     uint off = pio_add_program(pio, &trngb_program);
@@ -336,7 +338,7 @@ static bool __no_inline_not_in_flash_func(ring_segment)(PIO pio, uint sm, uint c
 }
 
 static bool collect_c(size_t *n) {
-    // Claimed: 10 bits a second, what thermal noise alone gives (DESIGN.md 3.7). 64 segments of 0.8 s make 512.
+    // Claimed: 10 bits a second; thermal noise alone gives 16 (../entropy/thermal_floor.py). 64 segments of 0.8 s make 512.
     enum { SEGMENTS = 64 };
     _Static_assert(SEGMENTS * 8 >= WANT_BITS, "C");
     PIO pio = pio0;
@@ -376,9 +378,9 @@ static bool collect_c(size_t *n) {
 }
 
 static bool collect_a(size_t *n) {
-    // 131 ms; the high voltage is read between the chunks. Claimed: one bit a sample; the raw data's own statistics allow about 3.5 (DESIGN.md 9).
+    // 131 ms; the high voltage is read between the chunks. Claimed: 1/4 bit a sample; the likeliest course of all has 0.7 (../entropy/ramps.py).
     enum { N = 65536, CHUNK = 16384, REST = 8192 };
-    _Static_assert(N + 0u >= WANT_BITS + 0u && (N + REST) * 2 <= RAW_BYTES, "A");
+    _Static_assert(N / 4 + 0u >= WANT_BITS + 0u && (N + REST) * 2 <= RAW_BYTES, "A");
     uint16_t *rest = raw.h + N;
     *n = N * 2;
     rep.vhv = 0;

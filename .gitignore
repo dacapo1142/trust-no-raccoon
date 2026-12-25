@@ -7,6 +7,7 @@ __pycache__/
 firmware/third_party/
 # recordings from one board
 firmware/bringup/data/
+firmware/entropy/data/
 # KiCad's local state, check reports, the layout's working files and old copies
 *.kicad_prl
 *.drc.json

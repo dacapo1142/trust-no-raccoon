@@ -8,7 +8,7 @@ An offline device that makes BIP39 seed words from several independent noise sou
 
 **Flash it from your browser: <https://dacapo1142.github.io/entropanda/>**
 
-> **Proof of concept.** One board has been built and works. There has been no third-party audit, no formal entropy assessment, and the enclosure has not been printed yet. Do not keep real funds on seed words it makes.
+> **Proof of concept.** One board has been built and works. The entropy has been [assessed by the project itself](firmware/entropy/README.md) (in Chinese), following NIST SP 800-90B, on that one board. There has been no third-party audit, and the enclosure has not been printed yet. Do not keep real funds on seed words it makes.
 
 ![The board, display side](hardware/host/render-bottom.png)
 

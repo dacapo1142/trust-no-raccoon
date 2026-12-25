@@ -4,6 +4,7 @@
 |---|---|
 | `app/` | **正式韌體 `seed_trng`**：四個內建來源各自做健康測試、各自雜湊，XOR 成 256 bit，螢幕顯示 24 個字。沒有 USB、序列埠和寫 flash 的程式 |
 | `bringup/` | PoC 板的測試程式，只載進 RAM，不寫 flash。螢幕 5 V 只有第三階段會開。`main.c` 是第一階段，高壓不開；`stage2.c` 是第二階段，**會短暫打開約 16 V 的高壓**；`stage3.c` 是第三階段，測螢幕：按鍵 A 打開並換下一張圖，B 關掉，十分鐘自動關。測試圖由 `make_images.py` 產生 |
+| `entropy/` | **熵評估**：錄原始資料、照 NIST SP 800-90B 估計、各來源的物理依據。結果和限制見[報告](entropy/README.md) |
 | `third_party/` | 不在 repo 裡，要自己放：Raspberry Pi pico-sdk 2.3.1 和它指定版本的 TinyUSB（`86ad6e56`），見下面 |
 
 ## 正式韌體（`app/`）

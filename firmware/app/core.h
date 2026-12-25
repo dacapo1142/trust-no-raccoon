@@ -37,7 +37,10 @@ void health_b(const uint32_t *w, uint words, health_b_t *r);
 
 // TRNG C: the level of the oscillator at every system clock, 32 to a word. The raw data are the clocks that every
 // C_GROUP periods took, modulo 65536 (what is cut off is known from the frequency).
-enum { C_GROUP = 32 };
+#ifndef C_PERIODS
+#define C_PERIODS 32                            // ../entropy records every single period
+#endif
+enum { C_GROUP = C_PERIODS };
 typedef struct {
     uint16_t *out; uint n, max;
     uint64_t sum, sq; uint n_sum, n_sq;         // of the groups, and of the differences between neighbours
